@@ -3,21 +3,314 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gerador de Orçamento Sinmag - desativado</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; font-family: Arial, sans-serif; background: #f4f6f8; }
-    main { max-width: 460px; background: #fff; padding: 36px 28px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); text-align: center; }
-    img { max-width: 220px; width: 100%; height: auto; }
-    h1 { margin: 28px 0 12px; font-size: 22px; line-height: 1.35; color: #1f2937; }
-    p { margin: 0; font-size: 18px; line-height: 1.5; color: #374151; }
-  </style>
+  <title>Gerador de Orçamento Sinmag</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Gerador desativado em 26/12/2026. Para reativar, reverter este commit. -->
-  <main>
-    <img src="logo.png" alt="Sinmag Brasil" />
-    <h1>Este gerador de orçamento foi desativado.</h1>
-    <p>Por favor, acesse o Sistema SM.</p>
-  </main>
+  <div class="container">
+    <div class="topo-logo">
+  <img src="logo.png" alt="Sinmag Brasil" class="logo-sinmag" />
+</div>
+
+    <h1>Gerador de Orçamento Sinmag</h1>
+
+    <h2>Dados do Cliente</h2>
+    <div class="bloco">
+      <input id="clienteNome" type="text" placeholder="Nome / Razão Social" />
+      <input id="clienteContato" type="text" placeholder="Nome do Contato" />
+      <input id="clienteDoc" type="text" placeholder="CPF / CNPJ" />
+      <input id="clienteRua" type="text" placeholder="Rua / Avenida e Número" />
+      <input id="clienteBairro" type="text" placeholder="Bairro" />
+      <input id="clienteCEP" type="text" placeholder="CEP" maxlength="9" />
+      <input id="clienteCidade" type="text" placeholder="Cidade" />
+      <input id="clienteEstado" type="text" placeholder="Estado (ex: SP)" maxlength="2" />
+      <input id="clienteEmail" type="text" placeholder="E-mail" />
+      <input id="clienteTelefone" type="text" placeholder="Telefone" />
+    </div>
+
+    <h2>Condições Comerciais</h2>
+    <div class="bloco">
+      <input id="garantia" type="text" placeholder="Garantia" value="12 meses contra defeitos de fabricação" />
+      <input id="frete" type="text" placeholder="Frete" value="FOB - Por conta do cliente" />
+      <input id="instalacao" type="text" placeholder="Instalação" value="Não incluso" />
+      <input id="validade" type="text" placeholder="Validade da proposta" value="15 dias" />
+    </div>
+
+    <h2>Vendedor</h2>
+    <div class="bloco">
+      <input id="vendedorNome" type="text" placeholder="Nome do vendedor" />
+      <input id="vendedorTelefone" type="text" placeholder="Telefone do vendedor" />
+    </div>
+
+    <h2>Adicionar Produto</h2>
+    <div class="bloco">
+      <input id="produtoNome" type="text" placeholder="Produto / Modelo (Exemplo Amassadeira 25T)" />
+      <input id="produtoValor" type="text" placeholder="Valor unit. (Tabela, se for promoção já pode colocar preço da campanha)" />
+      <input id="produtoQtd" type="number" min="1" value="1" placeholder="Quantidade" />
+      <input id="produtoDesconto" type="text" placeholder="Completar desconto % se ja estiver negociando preço abaixo" />
+      <input id="produtoVista" type="text" placeholder="Valor final" />
+      <input id="produtoObs" type="text" placeholder="Observação exemplo Mono/Trifasica" />
+      <input id="produtoPrazo" type="text" placeholder="Prazo de entrega (Pronta entrega, 2 meses, etc)" />
+      <button id="addProduto" type="button">Adicionar produto</button>
+    </div>
+
+    <h2>Produtos adicionados</h2>
+    <table id="tabelaProdutos">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Valor Unitário</th>
+          <th>Qtd</th>
+          <th>Desconto</th>
+          <th>Valor Final</th>
+          <th>Obs</th>
+          <th>Prazo</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+<h2>Formas de pagamento</h2>
+
+<div class="bloco">
+  <select id="quantidadePagamentos">
+    <option value="1">1 forma de pagamento</option>
+    <option value="2">2 formas de pagamento</option>
+    <option value="3">3 formas de pagamento</option>
+  </select>
+</div>
+
+<div class="pagamentos-grid">
+
+  <!-- PAGAMENTO 1 -->
+  <div id="pagamento1" class="pagamento-box">
+    <h3>Pagamento 1</h3>
+
+    <div class="grid-pagamento">
+      <div class="campo campo-largo">
+        <label>Tipo de pagamento</label>
+        <select id="pag1Titulo" onchange="aplicarPresetPagamento(1)">
+          <option value="À Vista">À Vista</option>
+          <option value="Entrada + Boleto">Entrada + Boleto</option>
+          <option value="Entrada + Cartão de Crédito">Entrada + Cartão de Crédito</option>
+          <option value="Boletos">Boletos</option>
+          <option value="Cartão de Crédito">Cartão de Crédito</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Desconto adicional (%)</label>
+        <input id="pag1DescontoAdicional" type="number" value="10" />
+      </div>
+    </div>
+
+    <!-- ENTRADA -->
+    <div class="secao-pagamento">
+      <div class="secao-pagamento-titulo">Entrada</div>
+      <div class="grid-pagamento">
+        <div class="campo">
+          <label>Percentual da entrada (%)</label>
+          <input id="pag1EntradaPercentual" type="number" value="100" min="0" max="100" />
+        </div>
+        <div class="campo">
+          <label>Forma de pagamento da entrada</label>
+          <select id="pag1EntradaForma" onchange="atualizarTaxaCartao(1, 'Entrada')">
+            <option value="Boleto">Boleto</option>
+            <option value="PIX">PIX</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+          </select>
+        </div>
+        <div class="campo campo-taxa-cartao" id="pag1EntradaTaxaWrap" style="display:none;">
+          <label>Taxa cartão entrada (%)</label>
+          <input id="pag1EntradaTaxa" type="number" value="3" step="0.1" min="0" onchange="atualizarResumosPagamentos()" oninput="atualizarResumosPagamentos()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- RESTANTE -->
+    <div class="secao-pagamento">
+      <div class="secao-pagamento-titulo">Restante</div>
+      <div class="grid-pagamento">
+        <div class="campo">
+          <label>Forma de pagamento do restante</label>
+          <select id="pag1RestanteForma" onchange="atualizarTaxaCartao(1, 'Restante')">
+            <option value="Boleto">Boleto</option>
+            <option value="PIX">PIX</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+          </select>
+        </div>
+        <div class="campo campo-taxa-cartao" id="pag1RestanteTaxaWrap" style="display:none;">
+          <label>Taxa cartão restante (%)</label>
+          <input id="pag1RestanteTaxa" type="number" value="3" step="0.1" min="0" onchange="atualizarResumosPagamentos()" oninput="atualizarResumosPagamentos()" />
+        </div>
+        <div class="campo">
+          <label>Número de parcelas do restante</label>
+          <input id="pag1NumeroParcelas" type="number" value="0" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="resumo-pagamento" id="resumoPag1"></div>
+  </div>
+
+  <!-- PAGAMENTO 2 -->
+  <div id="pagamento2" class="pagamento-box" style="display:none;">
+    <h3>Pagamento 2</h3>
+
+    <div class="grid-pagamento">
+      <div class="campo campo-largo">
+        <label>Tipo de pagamento</label>
+        <select id="pag2Titulo" onchange="aplicarPresetPagamento(2)">
+          <option value="À Vista">À Vista</option>
+          <option value="Entrada + Boleto" selected>Entrada + Boleto</option>
+          <option value="Entrada + Cartão de Crédito">Entrada + Cartão de Crédito</option>
+          <option value="Boletos">Boletos</option>
+          <option value="Cartão de Crédito">Cartão de Crédito</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Desconto adicional (%)</label>
+        <input id="pag2DescontoAdicional" type="number" value="0" />
+      </div>
+    </div>
+
+    <!-- ENTRADA -->
+    <div class="secao-pagamento">
+      <div class="secao-pagamento-titulo">Entrada</div>
+      <div class="grid-pagamento">
+        <div class="campo">
+          <label>Percentual da entrada (%)</label>
+          <input id="pag2EntradaPercentual" type="number" value="30" min="0" max="100" />
+        </div>
+        <div class="campo">
+          <label>Forma de pagamento da entrada</label>
+          <select id="pag2EntradaForma" onchange="atualizarTaxaCartao(2, 'Entrada')">
+            <option value="Boleto">Boleto</option>
+            <option value="PIX">PIX</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+          </select>
+        </div>
+        <div class="campo campo-taxa-cartao" id="pag2EntradaTaxaWrap" style="display:none;">
+          <label>Taxa cartão entrada (%)</label>
+          <input id="pag2EntradaTaxa" type="number" value="3" step="0.1" min="0" onchange="atualizarResumosPagamentos()" oninput="atualizarResumosPagamentos()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- RESTANTE -->
+    <div class="secao-pagamento">
+      <div class="secao-pagamento-titulo">Restante</div>
+      <div class="grid-pagamento">
+        <div class="campo">
+          <label>Forma de pagamento do restante</label>
+          <select id="pag2RestanteForma" onchange="atualizarTaxaCartao(2, 'Restante')">
+            <option value="Boleto" selected>Boleto</option>
+            <option value="PIX">PIX</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+          </select>
+        </div>
+        <div class="campo campo-taxa-cartao" id="pag2RestanteTaxaWrap" style="display:none;">
+          <label>Taxa cartão restante (%)</label>
+          <input id="pag2RestanteTaxa" type="number" value="3" step="0.1" min="0" onchange="atualizarResumosPagamentos()" oninput="atualizarResumosPagamentos()" />
+        </div>
+        <div class="campo">
+          <label>Número de parcelas do restante</label>
+          <input id="pag2NumeroParcelas" type="number" value="4" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="resumo-pagamento" id="resumoPag2"></div>
+  </div>
+
+  <!-- PAGAMENTO 3 -->
+  <div id="pagamento3" class="pagamento-box" style="display:none;">
+    <h3>Pagamento 3</h3>
+
+    <div class="grid-pagamento">
+      <div class="campo campo-largo">
+        <label>Tipo de pagamento</label>
+        <select id="pag3Titulo" onchange="aplicarPresetPagamento(3)">
+          <option value="À Vista">À Vista</option>
+          <option value="Entrada + Boleto">Entrada + Boleto</option>
+          <option value="Entrada + Cartão de Crédito" selected>Entrada + Cartão de Crédito</option>
+          <option value="Boletos">Boletos</option>
+          <option value="Cartão de Crédito">Cartão de Crédito</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Desconto adicional (%)</label>
+        <input id="pag3DescontoAdicional" type="number" value="0" />
+      </div>
+    </div>
+
+    <!-- ENTRADA -->
+    <div class="secao-pagamento">
+      <div class="secao-pagamento-titulo">Entrada</div>
+      <div class="grid-pagamento">
+        <div class="campo">
+          <label>Percentual da entrada (%)</label>
+          <input id="pag3EntradaPercentual" type="number" value="50" min="0" max="100" />
+        </div>
+        <div class="campo">
+          <label>Forma de pagamento da entrada</label>
+          <select id="pag3EntradaForma" onchange="atualizarTaxaCartao(3, 'Entrada')">
+            <option value="Boleto">Boleto</option>
+            <option value="PIX">PIX</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+          </select>
+        </div>
+        <div class="campo campo-taxa-cartao" id="pag3EntradaTaxaWrap" style="display:none;">
+          <label>Taxa cartão entrada (%)</label>
+          <input id="pag3EntradaTaxa" type="number" value="3" step="0.1" min="0" onchange="atualizarResumosPagamentos()" oninput="atualizarResumosPagamentos()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- RESTANTE -->
+    <div class="secao-pagamento">
+      <div class="secao-pagamento-titulo">Restante</div>
+      <div class="grid-pagamento">
+        <div class="campo">
+          <label>Forma de pagamento do restante</label>
+          <select id="pag3RestanteForma" onchange="atualizarTaxaCartao(3, 'Restante')">
+            <option value="Boleto">Boleto</option>
+            <option value="PIX">PIX</option>
+            <option value="Cartão de Crédito" selected>Cartão de Crédito</option>
+          </select>
+        </div>
+        <div class="campo campo-taxa-cartao" id="pag3RestanteTaxaWrap">
+          <label>Taxa cartão restante (%)</label>
+          <input id="pag3RestanteTaxa" type="number" value="3" step="0.1" min="0" onchange="atualizarResumosPagamentos()" oninput="atualizarResumosPagamentos()" />
+        </div>
+        <div class="campo">
+          <label>Número de parcelas do restante</label>
+          <input id="pag3NumeroParcelas" type="number" value="6" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="resumo-pagamento" id="resumoPag3"></div>
+  </div>
+
+</div>
+
+
+<h2>Observações finais</h2>
+<div class="bloco">
+  <textarea id="observacoesFinais" placeholder="Espaço livre para o vendedor escrever observações adicionais" rows="5"></textarea>
+</div>
+
+<div class="acoes">
+  <div class="acoes-botao">
+    <button id="gerarWord" type="button">Gerar Word</button>
+  </div>
+</div>
+
+</div>
+
+  <script src="https://unpkg.com/pizzip@3.1.8/dist/pizzip.min.js"></script>
+  <script src="https://unpkg.com/docxtemplater@3.46.0/build/docxtemplater.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
